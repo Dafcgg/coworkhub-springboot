@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Administración de sedes, miembros y reservas de CoWorkHub">
+  <title>CoWorkHub</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">Red de espacios de trabajo</p>
+      <h1>CoWorkHub</h1>
+    </div>
+    <div id="session-bar" class="session-bar" hidden>
+      <span id="profile-label"></span>
+      <button id="logout-button" class="button button-secondary" type="button">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <main>
+    <p id="notice" class="notice" role="status" aria-live="polite"></p>
+
+    <section id="login-panel" class="panel login-panel" aria-labelledby="login-title">
+      <h2 id="login-title">Iniciar sesión</h2>
+      <form id="login-form" class="form-grid">
+        <label>Usuario
+          <input name="username" autocomplete="username" required>
+        </label>
+        <label>Contraseña
+          <input name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <button class="button" type="submit">Ingresar</button>
+      </form>
+    </section>
+
+    <div id="app-shell" hidden>
+      <nav class="tabs" aria-label="Secciones">
+        <button class="tab active" data-view="catalogs" type="button">Catálogos</button>
+        <button class="tab" data-view="availability" type="button">Disponibilidad</button>
+        <button class="tab" data-view="bookings" type="button">Reservas</button>
+        <button class="tab" data-view="members" data-roles="ADMIN,RECEPTIONIST" type="button">Miembros</button>
+        <button class="tab" data-view="consumption" type="button">Consumo</button>
+      </nav>
+
+      <section id="view-catalogs" class="view panel" aria-labelledby="catalogs-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Consulta y administración</p>
+            <h2 id="catalogs-title">Catálogos</h2>
+          </div>
+          <label>Recurso
+            <select id="catalog-resource">
+              <option value="sedes">Sedes</option>
+              <option value="salas">Salas</option>
+              <option value="equipamientos">Equipamientos</option>
+              <option value="servicios-adicionales">Servicios adicionales</option>
+              <option value="planes">Planes</option>
+            </select>
+          </label>
+        </div>
+        <form id="catalog-form" class="form-grid"></form>
+        <div class="toolbar">
+          <button id="catalog-save" class="button" type="submit" form="catalog-form">Guardar</button>
+          <button id="catalog-reset" class="button button-secondary" type="button">Limpiar</button>
+          <button id="catalog-refresh" class="button button-secondary" type="button">Actualizar lista</button>
+        </div>
+        <div id="catalog-list" class="record-list"></div>
+      </section>
+
+      <section id="view-members" class="view panel" aria-labelledby="members-title" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">ADMIN y RECEPTIONIST</p>
+            <h2 id="members-title">Miembros</h2>
+          </div>
+          <form id="member-filter" class="inline-form">
+            <label>Nombre <input name="nombre" type="search"></label>
+            <label>Estado
+              <select name="estado">
+                <option value="">Todos</option>
+                <option value="ACTIVE">Activo</option>
+                <option value="SUSPENDED">Suspendido</option>
+              </select>
+            </label>
+            <button class="button button-secondary" type="submit">Filtrar</button>
+          </form>
+        </div>
+        <form id="member-form" class="form-grid">
+          <label data-create-only>Documento <input name="documentNumber" required maxlength="40"></label>
+          <label>Nombre completo <input name="fullName" required maxlength="150"></label>
+          <label>Email <input name="email" type="email" required maxlength="150"></label>
+          <label>Plan ID <input name="planId" type="number" min="1" required></label>
+          <label data-create-only>Usuario <input name="username" required maxlength="80"></label>
+          <label data-create-only>Contraseña inicial <input name="password" type="password" minlength="8" maxlength="72" required></label>
+          <div class="form-actions">
+            <button class="button" type="submit">Guardar miembro</button>
+            <button id="member-reset" class="button button-secondary" type="button">Limpiar</button>
+          </div>
+        </form>
+        <div id="member-list" class="record-list"></div>
+      </section>
+
+      <section id="view-availability" class="view panel" aria-labelledby="availability-title" hidden>
+        <p class="eyebrow">Salas activas libres en un rango</p>
+        <h2 id="availability-title">Disponibilidad</h2>
+        <form id="availability-form" class="form-grid">
+          <label>Sede ID <input name="sedeId" type="number" min="1" required></label>
+          <label>Fecha <input name="fecha" type="date" required></label>
+          <label>Desde <input name="horaInicio" type="time" required></label>
+          <label>Hasta <input name="horaFin" type="time" required></label>
+          <label>Capacidad mínima <input name="capacidadMinima" type="number" min="1"></label>
+          <label>Equipamiento IDs <input name="equipamientoIds" placeholder="1, 3"></label>
+          <button class="button" type="submit">Buscar salas</button>
+        </form>
+        <div id="availability-results" class="record-list"></div>
+      </section>
+
+      <section id="view-bookings" class="view panel" aria-labelledby="bookings-title" hidden>
+        <p class="eyebrow">Crear y gestionar reservas</p>
+        <h2 id="bookings-title">Reservas</h2>
+        <form id="booking-form" class="form-grid">
+          <label id="booking-member-field">Miembro ID <input name="memberId" type="number" min="1" required></label>
+          <label>Sala ID <input name="roomId" type="number" min="1" required></label>
+          <label>Inicio <input name="startTime" type="datetime-local" required></label>
+          <label>Fin <input name="endTime" type="datetime-local" required></label>
+          <label>Asistentes <input name="attendees" type="number" min="1" required></label>
+          <label>Servicios (ID:cantidad) <input name="services" placeholder="1:2, 2:1"></label>
+          <button class="button" type="submit">Crear reserva</button>
+        </form>
+        <form id="booking-filter" class="inline-form">
+          <label id="booking-filter-member-field">Miembro ID <input name="miembroId" type="number" min="1"></label>
+          <label>Sala ID <input name="salaId" type="number" min="1"></label>
+          <label>Fecha <input name="fecha" type="date"></label>
+          <label>Estado
+            <select name="estado">
+              <option value="">Todos</option>
+              <option value="PENDING">Pendiente</option>
+              <option value="CONFIRMED">Confirmada</option>
+              <option value="COMPLETED">Completada</option>
+              <option value="CANCELLED">Cancelada</option>
+            </select>
+          </label>
+          <button class="button button-secondary" type="submit">Listar reservas</button>
+        </form>
+        <div id="booking-list" class="record-list"></div>
+      </section>
+
+      <section id="view-consumption" class="view panel" aria-labelledby="consumption-title" hidden>
+        <p class="eyebrow">Horas incluidas y excedentes</p>
+        <h2 id="consumption-title">Consumo mensual</h2>
+        <form id="consumption-form" class="inline-form">
+          <label id="consumption-member-field">Miembro ID <input name="memberId" type="number" min="1"></label>
+          <label>Mes <input name="mes" type="month"></label>
+          <button class="button" type="submit">Consultar consumo</button>
+        </form>
+        <div id="consumption-result" class="record-list"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -30,10 +30,10 @@ INSERT INTO members (id, document_number, full_name, email, status, plan_id) VAL
 INSERT INTO members (id, document_number, full_name, email, status, plan_id) VALUES (3, '1001001003', 'Lucía Méndez', 'lucia.mendez@coworkhub.com', 'ACTIVE', 3);
 INSERT INTO members (id, document_number, full_name, email, status, plan_id) VALUES (4, '1001001004', 'Mateo Vargas', 'mateo.vargas@coworkhub.com', 'ACTIVE', 1);
 INSERT INTO members (id, document_number, full_name, email, status, plan_id) VALUES (5, '1001001005', 'Sofía Castro', 'sofia.castro@coworkhub.com', 'SUSPENDED', 1);
-INSERT INTO user_accounts (id, username, password, role, member_id) VALUES (1, 'admin', '$2a$10$LzU5krvXweNb8uAnz1w67OpuL7iDw1rWfjvONICmtbT95uJgxAfpu', 'ADMIN', NULL);
-INSERT INTO user_accounts (id, username, password, role, member_id) VALUES (2, 'recepcion', '$2a$10$LzU5krvXweNb8uAnz1w67OpuL7iDw1rWfjvONICmtbT95uJgxAfpu', 'RECEPTIONIST', NULL);
-INSERT INTO user_accounts (id, username, password, role, member_id) VALUES (3, 'ana', '$2a$10$LzU5krvXweNb8uAnz1w67OpuL7iDw1rWfjvONICmtbT95uJgxAfpu', 'MEMBER', 1);
-INSERT INTO user_accounts (id, username, password, role, member_id) VALUES (4, 'carlos', '$2a$10$LzU5krvXweNb8uAnz1w67OpuL7iDw1rWfjvONICmtbT95uJgxAfpu', 'MEMBER', 2);
+INSERT INTO user_accounts (id, username, password, role, member_id) VALUES (1, 'admin', '$2a$10$egGvEg/IkKrvAs0k3JCBJeCrzwHE6eEs/EFvvFJVdgkWwTG62za0C', 'ADMIN', NULL);
+INSERT INTO user_accounts (id, username, password, role, member_id) VALUES (2, 'recepcion', '$2a$10$egGvEg/IkKrvAs0k3JCBJeCrzwHE6eEs/EFvvFJVdgkWwTG62za0C', 'RECEPTIONIST', NULL);
+INSERT INTO user_accounts (id, username, password, role, member_id) VALUES (3, 'ana', '$2a$10$egGvEg/IkKrvAs0k3JCBJeCrzwHE6eEs/EFvvFJVdgkWwTG62za0C', 'MEMBER', 1);
+INSERT INTO user_accounts (id, username, password, role, member_id) VALUES (4, 'carlos', '$2a$10$egGvEg/IkKrvAs0k3JCBJeCrzwHE6eEs/EFvvFJVdgkWwTG62za0C', 'MEMBER', 2);
 INSERT INTO bookings (id, start_time, end_time, attendees, status, room_cost, services_cost, total_cost, cancellation_fee, room_id, member_id) VALUES (1, TIMESTAMP(CURDATE() - INTERVAL 10 DAY, '09:00:00'), TIMESTAMP(CURDATE() - INTERVAL 10 DAY, '11:00:00'), 6, 'COMPLETED', 0.00, 16000.00, 16000.00, 0.00, 1, 1);
 INSERT INTO bookings (id, start_time, end_time, attendees, status, room_cost, services_cost, total_cost, cancellation_fee, room_id, member_id) VALUES (2, TIMESTAMP(CURDATE() - INTERVAL 9 DAY, '10:00:00'), TIMESTAMP(CURDATE() - INTERVAL 9 DAY, '12:00:00'), 3, 'COMPLETED', 0.00, 0.00, 0.00, 0.00, 2, 2);
 INSERT INTO bookings (id, start_time, end_time, attendees, status, room_cost, services_cost, total_cost, cancellation_fee, room_id, member_id) VALUES (3, TIMESTAMP(CURDATE() - INTERVAL 8 DAY, '14:00:00'), TIMESTAMP(CURDATE() - INTERVAL 8 DAY, '16:00:00'), 8, 'COMPLETED', 0.00, 35000.00, 35000.00, 0.00, 4, 3);
