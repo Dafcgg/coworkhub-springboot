@@ -296,7 +296,9 @@ public class BookingServiceImpl implements BookingService {
     }
 
     private void requirePending(Booking booking) {
-        requireStatus(booking, BookingStatus.PENDING);
+        if (booking.getStatus() != BookingStatus.PENDING) {
+            throw new RuleViolationException("RN-10", "Los servicios solo se pueden cambiar en reservas pendientes");
+        }
     }
 
     private void requireStatus(Booking booking, BookingStatus expected) {
