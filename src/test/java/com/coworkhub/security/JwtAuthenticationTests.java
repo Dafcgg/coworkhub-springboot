@@ -9,9 +9,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.jayway.jsonpath.JsonPath;
 import com.coworkhub.persistence.entity.UserAccount;
 import com.coworkhub.persistence.repository.UserAccountRepository;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Date;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
@@ -33,6 +40,9 @@ class JwtAuthenticationTests {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    @Value("${app.jwt.secret}")
+    private String jwtSecret;
 
     @BeforeEach
     void setKnownTestPasswords() {
@@ -65,6 +75,25 @@ class JwtAuthenticationTests {
         char replacement = token.charAt(token.length() - 1) == 'a' ? 'b' : 'a';
         String tampered = token.substring(0, token.length() - 1) + replacement;
         mockMvc.perform(get("/api/sedes").header("Authorization", "Bearer " + tampered))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.codigo").value("UNAUTHORIZED"));
+    }
+
+    @Test
+    void protectedEndpointsRejectExpiredTokensAndTokensWithoutBearerPrefix() throws Exception {
+        Instant now = Instant.now();
+        String expired = Jwts.builder()
+                .subject("admin")
+                .issuedAt(Date.from(now.minusSeconds(120)))
+                .expiration(Date.from(now.minusSeconds(60)))
+                .signWith(Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8)))
+                .compact();
+
+        mockMvc.perform(get("/api/sedes").header("Authorization", "Bearer " + expired))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.codigo").value("UNAUTHORIZED"));
+
+        mockMvc.perform(get("/api/sedes").header("Authorization", tokenFor("admin")))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.codigo").value("UNAUTHORIZED"));
     }
@@ -106,6 +135,32 @@ class JwtAuthenticationTests {
 
         mockMvc.perform(get("/api/miembros/2")
                         .header("Authorization", "Bearer " + tokenFor("ana")))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("FORBIDDEN"));
+    }
+
+    @Test
+    void memberCannotCreateReservationForAnotherMemberOrListAllMembers() throws Exception {
+        String token = tokenFor("ana");
+        LocalDate day = LocalDate.now().plusDays(40);
+
+        mockMvc.perform(post("/api/reservas")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "memberId": 2,
+                                  "roomId": 1,
+                                  "startTime": "%s",
+                                  "endTime": "%s",
+                                  "attendees": 2
+                                }
+                                """.formatted(day.atTime(10, 0), day.atTime(11, 0))))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("FORBIDDEN"));
+
+        mockMvc.perform(get("/api/miembros")
+                        .header("Authorization", "Bearer " + token))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.codigo").value("FORBIDDEN"));
     }
