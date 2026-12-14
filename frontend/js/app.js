@@ -422,6 +422,9 @@ window.addEventListener("coworkhub:unauthorized", () => {
   endSession();
   showNotice("La sesión venció. Inicia sesión nuevamente.", true);
 });
+window.addEventListener("coworkhub:loading", (event) => {
+  byId("loading-indicator").hidden = event.detail.pendingRequests === 0;
+});
 
 document.querySelectorAll(".tab").forEach((tab) => tab.addEventListener("click", () => {
   document.querySelectorAll(".tab").forEach((item) => item.classList.toggle("active", item === tab));
