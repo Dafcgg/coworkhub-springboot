@@ -1,11 +1,11 @@
 package com.coworkhub.security;
 
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.jayway.jsonpath.JsonPath;
 import com.coworkhub.persistence.entity.UserAccount;
 import com.coworkhub.persistence.repository.UserAccountRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,12 +16,13 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
-class BasicAuthenticationTests {
+class JwtAuthenticationTests {
 
     @Autowired
     private MockMvc mockMvc;
@@ -36,25 +37,41 @@ class BasicAuthenticationTests {
     void setKnownTestPasswords() {
         setPassword("admin");
         setPassword("recepcion");
+        setPassword("ana");
     }
 
     @Test
-    void protectedEndpointRejectsRequestsWithoutCredentials() throws Exception {
+    void loginIssuesSixtyMinuteBearerTokenAndProfileIncludesMemberId() throws Exception {
+        MvcResult login = login("ana");
+        String token = JsonPath.read(login.getResponse().getContentAsString(), "$.token");
+
+        mockMvc.perform(get("/auth/perfil").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value("ana"))
+                .andExpect(jsonPath("$.role").value("MEMBER"))
+                .andExpect(jsonPath("$.miembroId").value(1));
+        int expiresIn = JsonPath.read(login.getResponse().getContentAsString(), "$.expiresInSeconds");
+        org.assertj.core.api.Assertions.assertThat(expiresIn).isEqualTo(3600);
+    }
+
+    @Test
+    void protectedEndpointsRejectMissingAndTamperedTokens() throws Exception {
         mockMvc.perform(get("/api/sedes"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.codigo").value("UNAUTHORIZED"));
+
+        String token = tokenFor("admin");
+        char replacement = token.charAt(token.length() - 1) == 'a' ? 'b' : 'a';
+        String tampered = token.substring(0, token.length() - 1) + replacement;
+        mockMvc.perform(get("/api/sedes").header("Authorization", "Bearer " + tampered))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.codigo").value("UNAUTHORIZED"));
     }
 
     @Test
-    void adminCanReadCatalogsUsingBasicAuthentication() throws Exception {
-        mockMvc.perform(get("/api/sedes").with(httpBasic("admin", "test-password")))
-                .andExpect(status().isOk());
-    }
-
-    @Test
-    void receptionistCannotWriteAdminCatalogs() throws Exception {
+    void receptionistCannotWriteCatalogsAndMemberCannotReadAnotherMember() throws Exception {
         mockMvc.perform(post("/api/sedes")
-                        .with(httpBasic("recepcion", "test-password"))
+                        .header("Authorization", "Bearer " + tokenFor("recepcion"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -67,6 +84,26 @@ class BasicAuthenticationTests {
                                 """))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.codigo").value("FORBIDDEN"));
+
+        mockMvc.perform(get("/api/miembros/2")
+                        .header("Authorization", "Bearer " + tokenFor("ana")))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("FORBIDDEN"));
+    }
+
+    private MvcResult login(String username) throws Exception {
+        return mockMvc.perform(post("/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"username":"%s","password":"test-password"}
+                                """.formatted(username)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.tokenType").value("Bearer"))
+                .andReturn();
+    }
+
+    private String tokenFor(String username) throws Exception {
+        return JsonPath.read(login(username).getResponse().getContentAsString(), "$.token");
     }
 
     private void setPassword(String username) {
