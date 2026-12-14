@@ -10,6 +10,11 @@ import jakarta.validation.Valid;
 import java.net.URI;
 import java.time.LocalDate;
 import java.util.List;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -23,6 +28,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/reservas")
+@SecurityRequirement(name = "bearerAuth")
+@Tag(name = "Bookings", description = "Creación, consulta y ciclo de vida de reservas")
 public class BookingController {
 
     private final BookingService bookingService;
@@ -32,6 +39,14 @@ public class BookingController {
     }
 
     @PostMapping
+    @Operation(
+            summary = "Crear reserva",
+            description = "Aplica las reglas de horario, capacidad, consumo mensual y concurrencia.",
+            requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                    content = @Content(examples = @ExampleObject(
+                    value = "{\"memberId\":1,\"roomId\":1,\"startTime\":\"2030-06-03T10:00:00\","
+                            + "\"endTime\":\"2030-06-03T11:00:00\",\"attendees\":2,"
+                            + "\"services\":[{\"serviceId\":1,\"quantity\":2}]}"))))
     @PreAuthorize("hasAnyRole('ADMIN','RECEPTIONIST','MEMBER')")
     public ResponseEntity<BookingResponse> create(@Valid @RequestBody BookingCreateRequest request) {
         BookingResponse response = bookingService.create(request);
