@@ -1,0 +1,133 @@
+# CoWorkHub
+
+Aplicación web para administrar sedes, salas, equipamientos, miembros, planes y reservas de una red de coworking. Incluye una API REST con autenticación JWT y un frontend HTML/CSS/JavaScript servido por Spring Boot.
+
+## Integrante
+
+- Dilan Andres Fonseca Tellez (trabajo individual)
+
+## Tecnologías
+
+- Java 21, Spring Boot 4.1.x, Maven
+- Spring Web MVC, Spring Data JPA, Bean Validation y Spring Security
+- MySQL 8.4
+- JWT, BCrypt y springdoc-openapi
+- HTML5, CSS3 y JavaScript ES modules, sin frameworks
+
+## Requisitos
+
+- JDK 21 y Maven 3.9+
+- MySQL 8.x instalado localmente o Docker con Docker Compose
+- Node.js 18+ para ejecutar `scripts/acceptance.mjs`
+
+## Preparar MySQL
+
+La aplicación usa por defecto la base `coworkhub`, el usuario `coworkhub`, la contraseña de desarrollo `coworkhub` y el puerto `3306`.
+
+### MySQL instalado localmente
+
+Crea la base y concede acceso al usuario:
+
+```sql
+CREATE DATABASE coworkhub;
+CREATE USER 'coworkhub'@'%' IDENTIFIED BY 'coworkhub';
+GRANT ALL PRIVILEGES ON coworkhub.* TO 'coworkhub'@'%';
+```
+
+### Docker
+
+```bash
+docker compose up -d mysql
+docker compose logs -f mysql
+```
+
+Espera hasta que MySQL indique que está listo. Si el puerto 3306 ya está ocupado, selecciona otro puerto para el host y actualiza también `DB_URL`:
+
+```bash
+DB_PORT=3309 docker compose up -d mysql
+export DB_URL='jdbc:mysql://localhost:3309/coworkhub?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Bogota'
+```
+
+El volumen `coworkhub-datos` conserva la base al detener el contenedor. Los comandos `docker compose down -v` y `docker volume rm` borran datos.
+
+## Configuración
+
+Las variables opcionales se configuran mediante el entorno:
+
+| Variable | Valor predeterminado | Uso |
+| --- | --- | --- |
+| `SERVER_PORT` | `8080` | Puerto HTTP |
+| `DB_URL` | MySQL local en `3306` | URL JDBC |
+| `DB_USER` / `DB_PASSWORD` | `coworkhub` / `coworkhub` | Acceso a MySQL |
+| `DDL_AUTO` | `create` | Esquema JPA; recrea las tablas al arrancar |
+| `JWT_SECRET` | Clave de desarrollo incluida | Firma JWT; usa una clave propia de al menos 32 bytes fuera de desarrollo |
+| `JWT_EXPIRATION_MINUTES` | `60` | Duración del JWT |
+| `APP_TIMEZONE` | `America/Bogota` | Zona horaria de reglas de negocio |
+| `CORS_ALLOWED_ORIGINS` | `http://localhost:5500,http://127.0.0.1:5500` | Orígenes permitidos si el frontend se sirve aparte |
+
+`DDL_AUTO=create` elimina y vuelve a crear las tablas al iniciar; úsalo solo con una base de desarrollo descartable. En ese modo se cargan los datos de `src/main/resources/import.sql`. `migration.sql` es un archivo complementario para ejecución manual, no se ejecuta automáticamente.
+
+## Ejecutar
+
+Con MySQL preparado y las variables configuradas:
+
+```bash
+mvn spring-boot:run
+```
+
+El frontend se empaqueta desde `frontend/` y se sirve en el mismo origen:
+
+- Aplicación: <http://localhost:8080/>
+- Swagger UI: <http://localhost:8080/doc/swagger-ui.html>
+- OpenAPI JSON: <http://localhost:8080/v3/api-docs>
+- Health: <http://localhost:8080/actuator/health>
+
+Para empaquetar y ejecutar el JAR:
+
+```bash
+mvn clean package
+java -jar target/coworkhub-0.0.1-SNAPSHOT.jar
+```
+
+La URL base de la API está centralizada en `frontend/js/config.js`. Por defecto usa el mismo origen; para servir la API por separado, define `window.COWORKHUB_API_URL` antes de cargar `app.js` o ajusta ese archivo.
+
+## Roles y cuentas de desarrollo
+
+| Usuario | Rol | Contraseña de desarrollo |
+| --- | --- | --- |
+| `admin` | `ADMIN` | `CoWorkHub123!` |
+| `recepcion` | `RECEPTIONIST` | `CoWorkHub123!` |
+| `ana` | `MEMBER` (miembro 1) | `CoWorkHub123!` |
+| `carlos` | `MEMBER` (miembro 2) | `CoWorkHub123!` |
+
+`ADMIN` administra catálogos y puede gestionar los demás recursos. `RECEPTIONIST` gestiona miembros y reservas. `MEMBER` consulta catálogos y disponibilidad, y gestiona únicamente sus reservas y su consumo. Estas credenciales son solo para desarrollo; no las uses en producción.
+
+## Pruebas
+
+Las pruebas de integración requieren MySQL accesible:
+
+```bash
+mvn clean verify
+```
+
+La suite automatizada ejecuta **45 casos significativos**: los 14 escenarios de aceptación (incluida la concurrencia), un control adicional de duplicados/recursos en uso, 20 casos de límites de reglas, tres pruebas de reservas, seis de seguridad JWT y una prueba de arranque. Última ejecución: **45 aprobadas, 0 fallidas, 0 errores**. No se alcanzó la meta de 1.000 casos; no se infló el número repitiendo solicitudes idénticas. Para ampliarla de forma útil, se pueden agregar matrices cruzadas de roles × endpoints y permutaciones de datos inválidos contra cada DTO, conservando el aislamiento transaccional.
+
+La batería ejecutable contra un servidor ya iniciado verifica los 14 escenarios, incluida la concurrencia:
+
+```bash
+BASE_URL=http://localhost:8080 node scripts/acceptance.mjs
+```
+
+Puede configurarse `ADMIN_USERNAME` y `ADMIN_PASSWORD` para usar otras credenciales de prueba. Última ejecución contra la aplicación empaquetada: **14/14 escenarios aprobados**. La batería modifica datos de prueba; reiniciar con `DDL_AUTO=create` restaura los datos iniciales.
+
+La colección Postman está en `docs/CoWorkHub.postman_collection.json`. Sus solicitudes de login guardan los JWT automáticamente; los escenarios de cargo parcial y cancelación tardía requieren configurar sus variables con IDs de reservas que cumplan esas condiciones.
+
+## Datos de prueba adicionales
+
+Para aplicar manualmente los registros complementarios de `migration.sql`:
+
+```bash
+mysql -h localhost -P 3306 -u coworkhub -p coworkhub < src/main/resources/migration.sql
+```
+
+El archivo usa `INSERT IGNORE` para que sus IDs puedan coexistir con el conjunto inicial de `import.sql`.
