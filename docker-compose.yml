@@ -1,0 +1,23 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: coworkhub-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-coworkhub}
+      MYSQL_USER: ${DB_USER:-coworkhub}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-coworkhub}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+      TZ: America/Bogota
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      - coworkhub-datos:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "coworkhub", "-pcoworkhub"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  coworkhub-datos:
