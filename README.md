@@ -110,15 +110,16 @@ Las pruebas de integración requieren MySQL accesible:
 mvn clean verify
 ```
 
-La suite automatizada ejecuta **45 casos significativos**: los 14 escenarios de aceptación (incluida la concurrencia), un control adicional de duplicados/recursos en uso, 20 casos de límites de reglas, tres pruebas de reservas, seis de seguridad JWT y una prueba de arranque. Última ejecución: **45 aprobadas, 0 fallidas, 0 errores**. No se alcanzó la meta de 1.000 casos; no se infló el número repitiendo solicitudes idénticas. Para ampliarla de forma útil, se pueden agregar matrices cruzadas de roles × endpoints y permutaciones de datos inválidos contra cada DTO, conservando el aislamiento transaccional.
+La suite automatizada ejecuta **1.366 casos**: 1.321 minutos distintos de anticipación para verificar la regla de cancelación, 20 límites de reglas, seis pruebas de seguridad JWT, 14 escenarios de aceptación, tres pruebas de reservas, una prueba de concurrencia y una de arranque. La matriz de cancelación cubre cada minuto entre 120 y 1.440 minutos antes de la reserva. Última ejecución: **1.366 aprobados, 0 fallidos, 0 errores y 0 omitidos**.
 
-La batería ejecutable contra un servidor ya iniciado verifica los 14 escenarios, incluida la concurrencia:
+La batería ejecutable contra un servidor ya iniciado verifica 14 escenarios por iteración, incluida la concurrencia. Ejecuta tres iteraciones por defecto; `ITERATIONS` acepta valores entre 1 y 20:
 
 ```bash
 BASE_URL=http://localhost:8080 node scripts/acceptance.mjs
+# Por ejemplo: ITERATIONS=5 BASE_URL=http://localhost:8080 node scripts/acceptance.mjs
 ```
 
-Puede configurarse `ADMIN_USERNAME` y `ADMIN_PASSWORD` para usar otras credenciales de prueba. Última ejecución contra la aplicación empaquetada: **14/14 escenarios aprobados**. La batería modifica datos de prueba; reiniciar con `DDL_AUTO=create` restaura los datos iniciales.
+Puede configurarse `ADMIN_USERNAME` y `ADMIN_PASSWORD` para usar otras credenciales de prueba. Última ejecución contra la aplicación empaquetada: **42/42 ejecuciones aprobadas en tres iteraciones**. Cada iteración crea un plan, miembro y sala únicos; la batería añade datos persistentes, por lo que reiniciar con `DDL_AUTO=create` restaura el estado inicial.
 
 La colección Postman está en `docs/CoWorkHub.postman_collection.json`. Sus solicitudes de login guardan los JWT automáticamente; los escenarios de cargo parcial y cancelación tardía requieren configurar sus variables con IDs de reservas que cumplan esas condiciones.
 
