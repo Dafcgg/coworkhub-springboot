@@ -26,6 +26,8 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
 
     boolean existsByDocumentNumber(String documentNumber);
 
+    boolean existsByDocumentNumberIgnoreCase(String documentNumber);
+
     boolean existsByEmailIgnoreCase(String email);
 
     boolean existsByEmailIgnoreCaseAndIdNot(String email, Long id);

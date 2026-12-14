@@ -75,6 +75,21 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
             LocalDateTime nextMonthStart,
             Collection<BookingStatus> statuses);
 
+    @Query("""
+            SELECT b FROM Booking b
+            WHERE b.member.id = :memberId
+              AND b.startTime >= :monthStart
+              AND b.startTime < :nextMonthStart
+              AND (b.status IN :activeStatuses OR (b.status = :cancelledStatus AND b.cancellationFee > 0))
+            ORDER BY b.startTime ASC, b.id ASC
+            """)
+    List<Booking> findMonthlyUsageBookings(
+            @Param("memberId") Long memberId,
+            @Param("monthStart") LocalDateTime monthStart,
+            @Param("nextMonthStart") LocalDateTime nextMonthStart,
+            @Param("activeStatuses") Collection<BookingStatus> activeStatuses,
+            @Param("cancelledStatus") BookingStatus cancelledStatus);
+
     boolean existsByRoomId(Long roomId);
 
     boolean existsByMemberId(Long memberId);
