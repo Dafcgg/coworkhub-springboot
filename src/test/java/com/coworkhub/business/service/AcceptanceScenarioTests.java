@@ -216,13 +216,32 @@ class AcceptanceScenarioTests {
     }
 
     @Test
+    void bookingFiltersWorkWithOptionalNullParameters() throws Exception {
+        String token = adminToken();
+        LocalDateTime start = NOW.plusDays(2).withHour(10);
+        bookingRequest(token, 3, 1, start, start.plusHours(1), "[]").andExpect(status().isCreated());
+
+        mockMvc.perform(get("/api/reservas").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/reservas?estado=PENDING").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].status")
+                        .value(org.hamcrest.Matchers.everyItem(org.hamcrest.Matchers.is("PENDING"))));
+        mockMvc.perform(get("/api/reservas?salaId=1&fecha=2040-01-17")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1));
+    }
+
+    @Test
     void duplicateResourcesAndDeletingUsedCatalogsReturnConflict() throws Exception {
         String token = adminToken();
         mockMvc.perform(post("/api/equipamientos")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"Proyector 4K\"}"))
-                .andExpect(status().isConflict());
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.codigo").value("RN-11"));
         mockMvc.perform(post("/api/miembros")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)

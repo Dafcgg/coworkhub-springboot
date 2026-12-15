@@ -1,6 +1,8 @@
 package com.coworkhub.security;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -114,6 +116,31 @@ class JwtAuthenticationTests {
         mockMvc.perform(get("/js/app.js"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("login-form")));
+    }
+
+    @Test
+    void unsupportedMethodAndMediaTypeUseStandardErrorResponses() throws Exception {
+        mockMvc.perform(patch("/api/sedes")
+                        .header("Authorization", "Bearer " + tokenFor("admin")))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(jsonPath("$.codigo").value("METHOD_NOT_ALLOWED"));
+
+        mockMvc.perform(post("/auth/login")
+                        .contentType(MediaType.TEXT_PLAIN)
+                        .content("{\"username\":\"admin\",\"password\":\"test-password\"}"))
+                .andExpect(status().isUnsupportedMediaType())
+                .andExpect(jsonPath("$.codigo").value("UNSUPPORTED_MEDIA_TYPE"));
+    }
+
+    @Test
+    void configuredFrontendOriginsPassCorsPreflight() throws Exception {
+        mockMvc.perform(options("/api/sedes")
+                        .header("Origin", "http://localhost:5500")
+                        .header("Access-Control-Request-Method", "GET")
+                        .header("Access-Control-Request-Headers", "authorization"))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
+                        .string("Access-Control-Allow-Origin", "http://localhost:5500"));
     }
 
     @Test

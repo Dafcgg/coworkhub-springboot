@@ -110,7 +110,7 @@ Las pruebas de integración requieren MySQL accesible:
 mvn clean verify
 ```
 
-La suite automatizada ejecuta **1.366 casos**: 1.321 minutos distintos de anticipación para verificar la regla de cancelación, 20 límites de reglas, seis pruebas de seguridad JWT, 14 escenarios de aceptación, tres pruebas de reservas, una prueba de concurrencia y una de arranque. La matriz de cancelación cubre cada minuto entre 120 y 1.440 minutos antes de la reserva. Última ejecución: **1.366 aprobados, 0 fallidos, 0 errores y 0 omitidos**.
+La suite automatizada ejecuta **1.370 casos**: 1.321 minutos distintos de anticipación para verificar la regla de cancelación, 21 pruebas de límites/transiciones de reglas, ocho pruebas de seguridad JWT y manejo HTTP, 15 escenarios de aceptación, tres pruebas de reservas, una prueba de concurrencia y una de arranque. La matriz de cancelación cubre cada minuto entre 120 y 1.440 minutos antes de la reserva. Última ejecución: **1.370 aprobados, 0 fallidos, 0 errores y 0 omitidos**.
 
 La batería ejecutable contra un servidor ya iniciado verifica 14 escenarios por iteración, incluida la concurrencia. Ejecuta tres iteraciones por defecto; `ITERATIONS` acepta valores entre 1 y 20:
 

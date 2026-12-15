@@ -34,7 +34,7 @@ public class AuthController {
             description = "Valida usuario y contraseña y devuelve un JWT válido durante 60 minutos.",
             requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(
                     content = @Content(examples = @ExampleObject(
-                    value = "{\"username\":\"admin\",\"password\":\"admin123\"}"))))
+                    value = "{\"username\":\"admin\",\"password\":\"CoWorkHub123!\"}"))))
     public TokenResponse login(@Valid @RequestBody LoginRequest request) {
         return authService.login(request);
     }

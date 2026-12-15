@@ -196,9 +196,6 @@ public class BookingServiceImpl implements BookingService {
     public BookingResponse complete(Long id) {
         Booking booking = findBooking(id);
         requireStatus(booking, BookingStatus.CONFIRMED);
-        if (booking.getEndTime().isAfter(LocalDateTime.now(clock))) {
-            throw new RuleViolationException("RN-09", "La reserva no puede completarse antes de su hora de finalización");
-        }
         booking.setStatus(BookingStatus.COMPLETED);
         return toResponse(bookingRepository.save(booking));
     }

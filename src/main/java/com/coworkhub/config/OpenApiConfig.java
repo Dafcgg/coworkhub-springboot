@@ -74,6 +74,8 @@ public class OpenApiConfig {
             addErrorResponse(responses, "403", "El usuario no tiene permiso", "FORBIDDEN");
             addErrorResponse(responses, "404", "El recurso no existe", "NOT_FOUND");
             addErrorResponse(responses, "409", "Regla de negocio o restricción de integridad violada", "RN-01");
+            addErrorResponse(responses, "405", "Método HTTP no permitido", "METHOD_NOT_ALLOWED");
+            addErrorResponse(responses, "415", "Tipo de contenido no soportado", "UNSUPPORTED_MEDIA_TYPE");
             return operation;
         };
     }

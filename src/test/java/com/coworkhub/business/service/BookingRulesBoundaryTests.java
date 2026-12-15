@@ -7,6 +7,7 @@ import static org.mockito.Mockito.when;
 import com.coworkhub.business.exception.RuleViolationException;
 import com.coworkhub.persistence.entity.AdditionalService;
 import com.coworkhub.persistence.entity.MembershipPlan;
+import com.coworkhub.persistence.entity.enums.BookingStatus;
 import com.coworkhub.persistence.repository.AdditionalServiceRepository;
 import com.coworkhub.persistence.repository.MembershipPlanRepository;
 import com.coworkhub.presentation.dto.ApiDtos.BookingCreateRequest;
@@ -200,6 +201,15 @@ class BookingRulesBoundaryTests {
                 1L, 2L, start.plusDays(1), start.plusDays(1).plusHours(1), 1, null));
         bookingService.cancel(cancelled.id());
         assertRule("RN-09", () -> bookingService.confirm(cancelled.id()));
+    }
+
+    @Test
+    void confirmedFutureBookingCanBeCompleted() {
+        LocalDateTime start = NOW.plusDays(2).withHour(12);
+        var booking = bookingService.create(request(3L, 1L, start, start.plusHours(1), 1, null));
+        bookingService.confirm(booking.id());
+
+        assertThat(bookingService.complete(booking.id()).status()).isEqualTo(BookingStatus.COMPLETED);
     }
 
     private void setPlanWithoutIncludedHours() {
