@@ -45,7 +45,25 @@ export async function api(path, options = {}) {
       window.dispatchEvent(new CustomEvent("coworkhub:unauthorized"));
     }
     const text = response.status === 204 ? "" : await response.text();
-    const data = text ? JSON.parse(text) : null;
+    let data = null;
+    if (text) {
+      if (!response.headers.get("content-type")?.toLowerCase().includes("json")) {
+        throw new ApiError(
+          `El servidor devolvió una respuesta no JSON (HTTP ${response.status}).`,
+          "NON_JSON_RESPONSE",
+          response.status,
+        );
+      }
+      try {
+        data = JSON.parse(text);
+      } catch {
+        throw new ApiError(
+          `El servidor devolvió JSON inválido (HTTP ${response.status}).`,
+          "INVALID_RESPONSE",
+          response.status,
+        );
+      }
+    }
     if (!response.ok) {
       throw new ApiError(data?.error || response.statusText, data?.codigo || "HTTP_ERROR", response.status);
     }

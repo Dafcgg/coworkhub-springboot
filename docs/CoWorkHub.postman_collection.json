@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "62b971e7-9e93-45b5-b43e-c55179f07c34",
     "name": "CoWorkHub - escenarios de aceptación",
-    "description": "Colección para verificar los 14 escenarios. Ejecuta primero Preparación > Login ADMIN y Login MEMBER. Las fechas y los IDs de reservas se definen en variables de colección. Para la prueba de concurrencia real (ocho solicitudes simultáneas), ejecuta también scripts/acceptance.mjs.",
+    "description": "Colección para verificar los 14 escenarios. Ejecuta primero Preparación > Login ADMIN y Login MEMBER. Los escenarios 6 y 7 crean automáticamente su plan, miembro y reserva; algunos escenarios usan IDs de demostración disponibles como variables de colección. Para la prueba de concurrencia real (ocho solicitudes simultáneas), ejecuta también scripts/acceptance.mjs.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -16,24 +16,126 @@
     ]
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8080" },
-    { "key": "adminUsername", "value": "admin" },
-    { "key": "adminPassword", "value": "CoWorkHub123!" },
-    { "key": "memberUsername", "value": "ana" },
-    { "key": "memberPassword", "value": "CoWorkHub123!" },
-    { "key": "token", "value": "" },
-    { "key": "anaToken", "value": "" },
-    { "key": "acceptanceDay", "value": "" },
-    { "key": "concurrencyDay", "value": "" },
-    { "key": "concurrencyResults", "value": "" },
-    { "key": "memberId", "value": "3" },
-    { "key": "roomId", "value": "1" },
-    { "key": "bookingId", "value": "1" },
-    { "key": "booking30hId", "value": "9" },
-    { "key": "bookingPartialId", "value": "" },
-    { "key": "bookingShortLeadId", "value": "" },
-    { "key": "cancelledBookingId", "value": "15" },
-    { "key": "otherBookingId", "value": "" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "adminUsername",
+      "value": "admin"
+    },
+    {
+      "key": "adminPassword",
+      "value": "CoWorkHub123!"
+    },
+    {
+      "key": "memberUsername",
+      "value": "ana"
+    },
+    {
+      "key": "memberPassword",
+      "value": "CoWorkHub123!"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "anaToken",
+      "value": ""
+    },
+    {
+      "key": "acceptanceDay",
+      "value": ""
+    },
+    {
+      "key": "concurrencyDay",
+      "value": ""
+    },
+    {
+      "key": "concurrencyResults",
+      "value": ""
+    },
+    {
+      "key": "memberId",
+      "value": "3"
+    },
+    {
+      "key": "roomId",
+      "value": "1"
+    },
+    {
+      "key": "bookingId",
+      "value": "1"
+    },
+    {
+      "key": "booking30hId",
+      "value": "9"
+    },
+    {
+      "key": "cancelledBookingId",
+      "value": "15"
+    },
+    {
+      "key": "otherBookingId",
+      "value": ""
+    },
+    {
+      "key": "bookingPartialId",
+      "value": ""
+    },
+    {
+      "key": "bookingShortLeadId",
+      "value": ""
+    },
+    {
+      "key": "scenario06Suffix",
+      "value": ""
+    },
+    {
+      "key": "scenario06PlanId",
+      "value": ""
+    },
+    {
+      "key": "scenario06MemberId",
+      "value": ""
+    },
+    {
+      "key": "scenario06Start",
+      "value": ""
+    },
+    {
+      "key": "scenario06End",
+      "value": ""
+    },
+    {
+      "key": "scenario06RoomCost",
+      "value": ""
+    },
+    {
+      "key": "scenario07Suffix",
+      "value": ""
+    },
+    {
+      "key": "scenario07PlanId",
+      "value": ""
+    },
+    {
+      "key": "scenario07MemberId",
+      "value": ""
+    },
+    {
+      "key": "scenario07Start",
+      "value": ""
+    },
+    {
+      "key": "scenario07End",
+      "value": ""
+    },
+    {
+      "key": "scenario07RoomCost",
+      "value": ""
+    }
   ],
   "event": [
     {
@@ -55,13 +157,24 @@
         {
           "name": "Login ADMIN (guarda token)",
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\"username\":\"{{adminUsername}}\",\"password\":\"{{adminPassword}}\"}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{baseUrl}}/auth/login"
           },
@@ -83,13 +196,24 @@
         {
           "name": "Login MEMBER (guarda anaToken)",
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\"username\":\"{{memberUsername}}\",\"password\":\"{{memberPassword}}\"}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{baseUrl}}/auth/login"
           },
@@ -114,11 +238,20 @@
       "name": "Escenario 01 - Reserva con dos servicios",
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "body": {
           "mode": "raw",
           "raw": "{\"memberId\":{{memberId}},\"roomId\":{{roomId}},\"startTime\":\"{{acceptanceDay}}T10:00:00\",\"endTime\":\"{{acceptanceDay}}T11:00:00\",\"attendees\":4,\"services\":[{\"serviceId\":1,\"quantity\":2},{\"serviceId\":2,\"quantity\":1}]}",
-          "options": { "raw": { "language": "json" } }
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         },
         "url": "{{baseUrl}}/api/reservas",
         "description": "Esperado: 201 y costo calculado. Guarda el id devuelto en bookingId."
@@ -145,11 +278,20 @@
       "name": "Escenario 02 - Rechazar cruce RN-01",
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "body": {
           "mode": "raw",
           "raw": "{\"memberId\":{{memberId}},\"roomId\":{{roomId}},\"startTime\":\"{{acceptanceDay}}T10:00:00\",\"endTime\":\"{{acceptanceDay}}T11:00:00\",\"attendees\":4,\"services\":[]}",
-          "options": { "raw": { "language": "json" } }
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         },
         "url": "{{baseUrl}}/api/reservas",
         "description": "Ejecuta después del escenario 01. Esperado: 409 con codigo RN-01."
@@ -173,29 +315,104 @@
       "name": "Escenario 03 - Reservas adyacentes",
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "body": {
           "mode": "raw",
           "raw": "{\"memberId\":{{memberId}},\"roomId\":{{roomId}},\"startTime\":\"{{acceptanceDay}}T11:00:00\",\"endTime\":\"{{acceptanceDay}}T12:00:00\",\"attendees\":4,\"services\":[]}",
-          "options": { "raw": { "language": "json" } }
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         },
         "url": "{{baseUrl}}/api/reservas",
         "description": "Ejecuta después del escenario 01. Esperado: 201; el extremo compartido no es cruce."
       }
     },
     {
-      "name": "Escenario 04 - Duración de 45 minutos",
-      "request": {
-        "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"memberId\":4,\"roomId\":3,\"startTime\":\"{{acceptanceDay}}T10:00:00\",\"endTime\":\"{{acceptanceDay}}T10:45:00\",\"attendees\":1,\"services\":[]}",
-          "options": { "raw": { "language": "json" } }
+      "name": "Escenario 04 - Duración inválida y fuera de sede",
+      "description": "Verifica ambos rechazos de RN-02/RN-03 que componen el escenario 4.",
+      "item": [
+        {
+          "name": "Rechazar duración de 45 minutos (RN-02)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/reservas",
+            "description": "Espera: 409 con codigo RN-02.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"memberId\":4,\"roomId\":3,\"startTime\":\"{{acceptanceDay}}T10:00:00\",\"endTime\":\"{{acceptanceDay}}T10:45:00\",\"attendees\":1,\"services\":[]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Duración inválida devuelve RN-02', function () {",
+                  "  pm.response.to.have.status(409);",
+                  "  pm.expect(pm.response.json().codigo).to.eql('RN-02');",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
-        "url": "{{baseUrl}}/api/reservas",
-        "description": "Esperado: 409 con codigo RN-02."
-      }
+        {
+          "name": "Rechazar horario fuera de sede (RN-03)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/reservas",
+            "description": "Espera: 409 con codigo RN-03.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"memberId\":4,\"roomId\":3,\"startTime\":\"{{acceptanceDay}}T21:00:00\",\"endTime\":\"{{acceptanceDay}}T22:00:00\",\"attendees\":1,\"services\":[]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Horario fuera de sede devuelve RN-03', function () {",
+                  "  pm.response.to.have.status(409);",
+                  "  pm.expect(pm.response.json().codigo).to.eql('RN-03');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     },
     {
       "name": "Escenario 05 - Cancelar con 30 horas",
@@ -207,31 +424,383 @@
     },
     {
       "name": "Escenario 06 - Cancelar en ventana de cargo",
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/api/reservas/{{bookingPartialId}}/cancelar",
-        "description": "Configura bookingPartialId con una reserva PENDING cuyo roomCost sea mayor que cero y esté entre 2 y 24 horas antes. Esperado: 200 y cargo del 50 % del costo de sala."
-      }
+      "description": "Crea automáticamente un plan sin horas incluidas, un miembro y una reserva válida para probar la cancelación. No requiere IDs manuales.",
+      "item": [
+        {
+          "name": "Preparación 06: crear plan sin horas incluidas",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/planes",
+            "description": "Crea un plan aislado para que la reserva tenga costo de sala.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Postman {{scenario06Suffix}}\",\"includedHoursPerMonth\":0,\"overageDiscount\":0,\"maxActiveBookings\":10}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('scenario06Suffix', pm.variables.replaceIn('{{$guid}}').replace(/-/g, ''));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Plan de prueba creado', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  pm.collectionVariables.set('scenario06PlanId', pm.response.json().id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Preparación 06: crear miembro de prueba",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/miembros",
+            "description": "Crea un miembro activo con el plan recién creado.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"documentNumber\":\"PM{{scenario06Suffix}}\",\"fullName\":\"Postman 06\",\"email\":\"postman-06-{{scenario06Suffix}}@example.test\",\"planId\":{{scenario06PlanId}},\"username\":\"pm06{{scenario06Suffix}}\",\"password\":\"PostmanTest123!\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Miembro de prueba creado', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  pm.collectionVariables.set('scenario06MemberId', pm.response.json().id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Preparación 06: crear reserva de prueba",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/reservas",
+            "description": "Selecciona automáticamente un horario futuro válido y crea la reserva.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"memberId\":{{scenario06MemberId}},\"roomId\":1,\"startTime\":\"{{scenario06Start}}\",\"endTime\":\"{{scenario06End}}\",\"attendees\":1,\"services\":[]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const zone = 'America/Bogota';",
+                  "const partsAt = (timestamp) => Object.fromEntries(",
+                  "  new Intl.DateTimeFormat('en-CA', {",
+                  "    timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit',",
+                  "    hour: '2-digit', minute: '2-digit', hourCycle: 'h23'",
+                  "  }).formatToParts(new Date(timestamp))",
+                  "    .filter(part => part.type !== 'literal')",
+                  "    .map(({ type, value }) => [type, value])",
+                  ");",
+                  "const now = Date.now();",
+                  "const step = 5 * 60 * 1000;",
+                  "let candidate = Math.ceil((now + 150 * 60 * 1000) / step) * step;",
+                  "let selected = null;",
+                  "while (candidate <= now + 1439 * 60 * 1000) {",
+                  "  const start = partsAt(candidate);",
+                  "  const end = partsAt(candidate + 60 * 60 * 1000);",
+                  "  const sameDay = start.year === end.year && start.month === end.month && start.day === end.day;",
+                  "  const hour = Number(start.hour);",
+                  "  const withinOpeningHours = hour >= 7 && (hour < 20 || (hour === 20 && start.minute === '00'));",
+                  "  if (sameDay && withinOpeningHours) {",
+                  "    const format = value => {",
+                  "      const p = partsAt(value);",
+                  "      return p.year + '-' + p.month + '-' + p.day + 'T' + p.hour + ':' + p.minute + ':00';",
+                  "    };",
+                  "    selected = { start: format(candidate), end: format(candidate + 60 * 60 * 1000) };",
+                  "    break;",
+                  "  }",
+                  "  candidate += step;",
+                  "}",
+                  "if (!selected) throw new Error('No hay un horario legal de una hora dentro de la ventana de cancelación; vuelve a ejecutar durante el horario de la sede.');",
+                  "pm.collectionVariables.set('scenario06Start', selected.start);",
+                  "pm.collectionVariables.set('scenario06End', selected.end);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reserva de cancelación creada', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  const booking = pm.response.json();",
+                  "  pm.collectionVariables.set('bookingPartialId', booking.id);",
+                  "  pm.collectionVariables.set('scenario06RoomCost', booking.roomCost);",
+                  "  pm.expect(Number(booking.roomCost)).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ejecutar escenario 06: Cancelar en ventana de cargo",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/reservas/{{bookingPartialId}}/cancelar",
+            "description": "Espera: 200 y cargo exactamente igual al 50 % del costo de sala."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Cargo parcial es el 50 % del costo de sala', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(Number(pm.response.json().cancellationFee)).to.eql(Number(pm.collectionVariables.get('scenario06RoomCost')) / 2);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     },
     {
       "name": "Escenario 07 - Cancelar con menos de dos horas",
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/api/reservas/{{bookingShortLeadId}}/cancelar",
-        "description": "Configura bookingShortLeadId con una reserva PENDING válida de menos de 2 horas de anticipación. Esperado: 409 RN-08."
-      },
-      "event": [
+      "description": "Crea automáticamente un plan sin horas incluidas, un miembro y una reserva válida para probar la cancelación. No requiere IDs manuales.",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Cancelación tardía RN-08', function () {",
-              "  pm.response.to.have.status(409);",
-              "  pm.expect(pm.response.json().codigo).to.eql('RN-08');",
-              "});"
-            ]
-          }
+          "name": "Preparación 07: crear plan sin horas incluidas",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/planes",
+            "description": "Crea un plan aislado para que la reserva tenga costo de sala.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Postman {{scenario07Suffix}}\",\"includedHoursPerMonth\":0,\"overageDiscount\":0,\"maxActiveBookings\":10}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('scenario07Suffix', pm.variables.replaceIn('{{$guid}}').replace(/-/g, ''));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Plan de prueba creado', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  pm.collectionVariables.set('scenario07PlanId', pm.response.json().id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Preparación 07: crear miembro de prueba",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/miembros",
+            "description": "Crea un miembro activo con el plan recién creado.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"documentNumber\":\"PM{{scenario07Suffix}}\",\"fullName\":\"Postman 07\",\"email\":\"postman-07-{{scenario07Suffix}}@example.test\",\"planId\":{{scenario07PlanId}},\"username\":\"pm07{{scenario07Suffix}}\",\"password\":\"PostmanTest123!\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Miembro de prueba creado', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  pm.collectionVariables.set('scenario07MemberId', pm.response.json().id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Preparación 07: crear reserva de prueba",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/reservas",
+            "description": "Selecciona automáticamente un horario futuro válido y crea la reserva.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"memberId\":{{scenario07MemberId}},\"roomId\":2,\"startTime\":\"{{scenario07Start}}\",\"endTime\":\"{{scenario07End}}\",\"attendees\":1,\"services\":[]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const zone = 'America/Bogota';",
+                  "const partsAt = (timestamp) => Object.fromEntries(",
+                  "  new Intl.DateTimeFormat('en-CA', {",
+                  "    timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit',",
+                  "    hour: '2-digit', minute: '2-digit', hourCycle: 'h23'",
+                  "  }).formatToParts(new Date(timestamp))",
+                  "    .filter(part => part.type !== 'literal')",
+                  "    .map(({ type, value }) => [type, value])",
+                  ");",
+                  "const now = Date.now();",
+                  "const step = 5 * 60 * 1000;",
+                  "let candidate = Math.ceil((now + 90 * 60 * 1000) / step) * step;",
+                  "let selected = null;",
+                  "while (candidate <= now + 119 * 60 * 1000) {",
+                  "  const start = partsAt(candidate);",
+                  "  const end = partsAt(candidate + 60 * 60 * 1000);",
+                  "  const sameDay = start.year === end.year && start.month === end.month && start.day === end.day;",
+                  "  const hour = Number(start.hour);",
+                  "  const withinOpeningHours = hour >= 7 && (hour < 20 || (hour === 20 && start.minute === '00'));",
+                  "  if (sameDay && withinOpeningHours) {",
+                  "    const format = value => {",
+                  "      const p = partsAt(value);",
+                  "      return p.year + '-' + p.month + '-' + p.day + 'T' + p.hour + ':' + p.minute + ':00';",
+                  "    };",
+                  "    selected = { start: format(candidate), end: format(candidate + 60 * 60 * 1000) };",
+                  "    break;",
+                  "  }",
+                  "  candidate += step;",
+                  "}",
+                  "if (!selected) throw new Error('No hay un horario legal de una hora dentro de la ventana de cancelación; vuelve a ejecutar durante el horario de la sede.');",
+                  "pm.collectionVariables.set('scenario07Start', selected.start);",
+                  "pm.collectionVariables.set('scenario07End', selected.end);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reserva de cancelación creada', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  const booking = pm.response.json();",
+                  "  pm.collectionVariables.set('bookingShortLeadId', booking.id);",
+                  "  pm.collectionVariables.set('scenario07RoomCost', booking.roomCost);",
+                  "  ",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ejecutar escenario 07: Cancelar con menos de dos horas",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/reservas/{{bookingShortLeadId}}/cancelar",
+            "description": "Espera: 409 con codigo RN-08."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Cancelación tardía RN-08', function () {",
+                  "  pm.response.to.have.status(409);",
+                  "  pm.expect(pm.response.json().codigo).to.eql('RN-08');",
+                  "});"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -262,7 +831,13 @@
       "request": {
         "auth": {
           "type": "bearer",
-          "bearer": [{ "key": "token", "value": "{{anaToken}}", "type": "string" }]
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{anaToken}}",
+              "type": "string"
+            }
+          ]
         },
         "method": "GET",
         "url": "{{baseUrl}}/api/reservas/{{bookingId}}",
@@ -286,7 +861,9 @@
     {
       "name": "Escenario 10 - Sin token",
       "request": {
-        "auth": { "type": "noauth" },
+        "auth": {
+          "type": "noauth"
+        },
         "method": "GET",
         "url": "{{baseUrl}}/api/sedes",
         "description": "Esperado: 401 UNAUTHORIZED. El token alterado también se comprueba en scripts/acceptance.mjs."
@@ -332,11 +909,20 @@
       "name": "Escenario 12 - Crear sede sin nombre",
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "body": {
           "mode": "raw",
           "raw": "{\"name\":\"\",\"city\":\"Bogotá\",\"address\":\"Calle 1\",\"openingTime\":\"08:00:00\",\"closingTime\":\"18:00:00\"}",
-          "options": { "raw": { "language": "json" } }
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         },
         "url": "{{baseUrl}}/api/sedes",
         "description": "Esperado: HTTP 400."

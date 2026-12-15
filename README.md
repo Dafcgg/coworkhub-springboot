@@ -121,7 +121,7 @@ BASE_URL=http://localhost:8080 node scripts/acceptance.mjs
 
 Puede configurarse `ADMIN_USERNAME` y `ADMIN_PASSWORD` para usar otras credenciales de prueba. Última ejecución contra la aplicación empaquetada: **42/42 ejecuciones aprobadas en tres iteraciones**. Cada iteración crea un plan, miembro y sala únicos; la batería añade datos persistentes, por lo que reiniciar con `DDL_AUTO=create` restaura el estado inicial.
 
-La colección Postman está en `docs/CoWorkHub.postman_collection.json`. Sus solicitudes de login guardan los JWT automáticamente; los escenarios de cargo parcial y cancelación tardía requieren configurar sus variables con IDs de reservas que cumplan esas condiciones.
+La colección Postman está en `docs/CoWorkHub.postman_collection.json`. Sus solicitudes de login guardan los JWT automáticamente. El escenario 4 verifica tanto `RN-02` como `RN-03`; los escenarios 6 y 7 crean su propio plan, miembro y reserva, sin IDs manuales. Para el escenario 7, ejecuta la colección durante el horario de apertura de la sede, ya que requiere una reserva legal dentro de las siguientes dos horas. Estos fixtures se guardan en la base de pruebas; reiniciar con `DDL_AUTO=create` restablece los datos.
 
 ## Datos de prueba adicionales
 
