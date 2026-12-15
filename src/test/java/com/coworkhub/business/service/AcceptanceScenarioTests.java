@@ -234,6 +234,22 @@ class AcceptanceScenarioTests {
     }
 
     @Test
+    void dateTimeAndYearMonthQueryParametersBindThroughHttp() throws Exception {
+        String token = adminToken();
+
+        mockMvc.perform(get("/api/disponibilidad?sedeId=1&fecha=2030-06-03&horaInicio=10:00:00&horaFin=11:00:00")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/reservas?salaId=1&fecha=2030-06-03")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/miembros/1/consumo?mes=2030-06")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.month").value("2030-06"));
+    }
+
+    @Test
     void duplicateResourcesAndDeletingUsedCatalogsReturnConflict() throws Exception {
         String token = adminToken();
         mockMvc.perform(post("/api/equipamientos")
