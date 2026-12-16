@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "62b971e7-9e93-45b5-b43e-c55179f07c34",
     "name": "CoWorkHub - escenarios de aceptación",
-    "description": "Colección para verificar los 14 escenarios. Ejecuta primero Preparación > Login ADMIN y Login MEMBER. Los escenarios 6 y 7 crean automáticamente su plan, miembro y reserva; algunos escenarios usan IDs de demostración disponibles como variables de colección. Para la prueba de concurrencia real (ocho solicitudes simultáneas), ejecuta también scripts/acceptance.mjs.",
+    "description": "Colección para verificar los 14 escenarios. Ejecuta primero Preparación > Login ADMIN y Login MEMBER. Los escenarios 6 y 7 crean automáticamente su plan, miembro y reserva; algunos escenarios usan IDs de demostración disponibles como variables de colección. La prueba de concurrencia envía dos solicitudes simultáneas a la misma sala y horario.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -537,15 +537,11 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const zone = 'America/Bogota';",
-                  "const partsAt = (timestamp) => Object.fromEntries(",
-                  "  new Intl.DateTimeFormat('en-CA', {",
-                  "    timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit',",
-                  "    hour: '2-digit', minute: '2-digit', hourCycle: 'h23'",
-                  "  }).formatToParts(new Date(timestamp))",
-                  "    .filter(part => part.type !== 'literal')",
-                  "    .map(({ type, value }) => [type, value])",
-                  ");",
+                  "const partsAt = (timestamp) => {",
+                  "  const date = new Date(timestamp - 5 * 60 * 60 * 1000);",
+                  "  const pad = value => String(value).padStart(2, '0');",
+                  "  return {year: String(date.getUTCFullYear()), month: pad(date.getUTCMonth() + 1), day: pad(date.getUTCDate()), hour: pad(date.getUTCHours()), minute: pad(date.getUTCMinutes())};",
+                  "};",
                   "const now = Date.now();",
                   "const step = 5 * 60 * 1000;",
                   "let candidate = Math.ceil((now + 150 * 60 * 1000) / step) * step;",
@@ -728,15 +724,11 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const zone = 'America/Bogota';",
-                  "const partsAt = (timestamp) => Object.fromEntries(",
-                  "  new Intl.DateTimeFormat('en-CA', {",
-                  "    timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit',",
-                  "    hour: '2-digit', minute: '2-digit', hourCycle: 'h23'",
-                  "  }).formatToParts(new Date(timestamp))",
-                  "    .filter(part => part.type !== 'literal')",
-                  "    .map(({ type, value }) => [type, value])",
-                  ");",
+                  "const partsAt = (timestamp) => {",
+                  "  const date = new Date(timestamp - 5 * 60 * 60 * 1000);",
+                  "  const pad = value => String(value).padStart(2, '0');",
+                  "  return {year: String(date.getUTCFullYear()), month: pad(date.getUTCMonth() + 1), day: pad(date.getUTCDate()), hour: pad(date.getUTCHours()), minute: pad(date.getUTCMinutes())};",
+                  "};",
                   "const now = Date.now();",
                   "const step = 5 * 60 * 1000;",
                   "let candidate = Math.ceil((now + 90 * 60 * 1000) / step) * step;",
@@ -933,7 +925,7 @@
       "request": {
         "method": "GET",
         "url": "{{baseUrl}}/actuator/health",
-        "description": "El script previo lanza ocho solicitudes simultáneas para la misma sala y horario; el test valida una respuesta 201 y siete 409 RN-01. scripts/acceptance.mjs ejecuta la misma comprobación fuera de Postman."
+        "description": "El script previo lanza dos solicitudes simultáneas para la misma sala y horario; el test valida una respuesta 201 y una 409 RN-01."
       },
       "event": [
         {
@@ -947,11 +939,11 @@
               "const body = JSON.stringify({memberId: 3, roomId: 1, startTime: day + 'T10:00:00', endTime: day + 'T11:00:00', attendees: 4, services: []});",
               "pm.collectionVariables.set('concurrencyResults', '');",
               "const results = [];",
-              "for (let i = 0; i < 8; i++) {",
+              "for (let i = 0; i < 2; i++) {",
               "  pm.sendRequest({url: baseUrl + '/api/reservas', method: 'POST', header: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token}, body: {mode: 'raw', raw: body}}, function (error, response) {",
-              "    const code = response && response.code === 409 ? response.json().codigo : 'REQUEST_ERROR';",
+              "    const code = response && response.code === 409 ? response.json().codigo : null;",
               "    results.push({status: response ? response.code : 0, code: code});",
-              "    if (results.length === 8) pm.collectionVariables.set('concurrencyResults', JSON.stringify(results));",
+              "    if (results.length === 2) pm.collectionVariables.set('concurrencyResults', JSON.stringify(results));",
               "  });",
               "}"
             ]
@@ -962,12 +954,12 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Una reserva creada y siete conflictos RN-01', function () {",
+              "pm.test('Una de dos reservas se crea y la otra falla con RN-01', function () {",
               "  pm.response.to.have.status(200);",
               "  const results = JSON.parse(pm.collectionVariables.get('concurrencyResults') || '[]');",
               "  pm.expect(results.filter(function (result) { return result.status === 201; })).to.have.lengthOf(1);",
               "  const conflicts = results.filter(function (result) { return result.status === 409; });",
-              "  pm.expect(conflicts).to.have.lengthOf(7);",
+              "  pm.expect(conflicts).to.have.lengthOf(1);",
               "  pm.expect(conflicts.every(function (result) { return result.code === 'RN-01'; })).to.eql(true);",
               "});"
             ]

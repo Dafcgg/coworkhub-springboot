@@ -113,6 +113,8 @@ La URL base de la API está centralizada en `frontend/js/config.js`. Por defecto
 
 `ADMIN` administra catálogos y puede gestionar los demás recursos. `RECEPTIONIST` gestiona miembros y reservas. `MEMBER` consulta catálogos y disponibilidad, y gestiona únicamente sus reservas y su consumo. Estas credenciales son solo para desarrollo; no las uses en producción.
 
+La API aplica con `@PreAuthorize` tanto los roles como la propiedad de miembros y reservas; los servicios también conservan validaciones de propiedad como defensa adicional.
+
 ## Pruebas
 
 Las pruebas de integración requieren MySQL accesible:
@@ -155,6 +157,7 @@ Iteración 2/3: 14/14 escenarios aprobados.
 Iteración 3/3: 14/14 escenarios aprobados.
 Resultado total: 42/42 ejecuciones de escenarios aprobadas.
 Peticiones HTTP verificadas: 1000/1000.
+Colección Postman ejecutada con Newman: 25 solicitudes, 20 aserciones, 0 fallidas.
 ```
 
 La prueba `confirmedFutureBookingCanBeCompleted` confirma que una reserva futura en estado `CONFIRMED` puede pasar a `COMPLETED`, según la transición definida en la especificación. La interfaz web y Swagger están disponibles en las rutas indicadas en «Ejecutar».

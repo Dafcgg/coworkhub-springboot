@@ -210,6 +210,12 @@ class AcceptanceScenarioTests {
         mockMvc.perform(get("/api/miembros/2/consumo?mes=2040-01").header("Authorization", "Bearer " + ana))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.codigo").value("FORBIDDEN"));
+        mockMvc.perform(get("/api/reservas/999999").header("Authorization", "Bearer " + ana))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.codigo").value("NOT_FOUND"));
+        mockMvc.perform(get("/api/miembros/999999").header("Authorization", "Bearer " + ana))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.codigo").value("NOT_FOUND"));
     }
 
     @Test

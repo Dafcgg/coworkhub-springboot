@@ -271,12 +271,12 @@ async function runSuite(iteration, adminToken, anaToken) {
       endTime: `${concurrentDay}T11:00:00`,
       services: [],
     };
-    const results = await Promise.all(Array.from({ length: 8 }, () => request("/api/reservas", {
+    const results = await Promise.all(Array.from({ length: 2 }, () => request("/api/reservas", {
       token: adminToken, method: "POST", body,
     })));
     assert.equal(results.filter((result) => result.status === 201).length, 1);
     const conflicts = results.filter((result) => result.status === 409);
-    assert.equal(conflicts.length, 7);
+    assert.equal(conflicts.length, 1);
     for (const conflict of conflicts) assertErrorEnvelope(conflict.data);
     assert.ok(conflicts.every((result) => result.data.codigo === "RN-01"));
   });

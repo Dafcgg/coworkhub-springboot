@@ -47,20 +47,23 @@ public class BookingController {
                     value = "{\"memberId\":1,\"roomId\":1,\"startTime\":\"2030-06-03T10:00:00\","
                             + "\"endTime\":\"2030-06-03T11:00:00\",\"attendees\":2,"
                             + "\"services\":[{\"serviceId\":1,\"quantity\":2}]}"))))
-    @PreAuthorize("hasAnyRole('ADMIN','RECEPTIONIST','MEMBER')")
+    @PreAuthorize("hasAnyRole('ADMIN','RECEPTIONIST') or "
+            + "(hasRole('MEMBER') and @resourceAuthorization.canAccessMemberOrMissing(authentication, #p0.memberId()))")
     public ResponseEntity<BookingResponse> create(@Valid @RequestBody BookingCreateRequest request) {
         BookingResponse response = bookingService.create(request);
         return ResponseEntity.created(URI.create("/api/reservas/" + response.id())).body(response);
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN','RECEPTIONIST','MEMBER')")
+    @PreAuthorize("hasAnyRole('ADMIN','RECEPTIONIST') or "
+            + "(hasRole('MEMBER') and @resourceAuthorization.canAccessBookingOrMissing(authentication, #p0))")
     public BookingResponse find(@PathVariable Long id) {
         return bookingService.find(id);
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN','RECEPTIONIST','MEMBER')")
+    @PreAuthorize("hasAnyRole('ADMIN','RECEPTIONIST') or "
+            + "(hasRole('MEMBER') and @resourceAuthorization.isMemberOwner(authentication, #p0))")
     public List<BookingResponse> findBookings(
             @RequestParam(required = false) Long miembroId,
             @RequestParam(required = false) Long salaId,
@@ -70,14 +73,16 @@ public class BookingController {
     }
 
     @PostMapping("/{id}/servicios")
-    @PreAuthorize("hasAnyRole('ADMIN','RECEPTIONIST','MEMBER')")
+    @PreAuthorize("hasAnyRole('ADMIN','RECEPTIONIST') or "
+            + "(hasRole('MEMBER') and @resourceAuthorization.canAccessBookingOrMissing(authentication, #p0))")
     public BookingResponse addService(
             @PathVariable Long id, @Valid @RequestBody BookingServiceRequest request) {
         return bookingService.addService(id, request);
     }
 
     @DeleteMapping("/{id}/servicios/{servicioId}")
-    @PreAuthorize("hasAnyRole('ADMIN','RECEPTIONIST','MEMBER')")
+    @PreAuthorize("hasAnyRole('ADMIN','RECEPTIONIST') or "
+            + "(hasRole('MEMBER') and @resourceAuthorization.canAccessBookingOrMissing(authentication, #p0))")
     public BookingResponse removeService(@PathVariable Long id, @PathVariable Long servicioId) {
         return bookingService.removeService(id, servicioId);
     }
@@ -89,7 +94,8 @@ public class BookingController {
     }
 
     @PostMapping("/{id}/cancelar")
-    @PreAuthorize("hasAnyRole('ADMIN','RECEPTIONIST','MEMBER')")
+    @PreAuthorize("hasAnyRole('ADMIN','RECEPTIONIST') or "
+            + "(hasRole('MEMBER') and @resourceAuthorization.canAccessBookingOrMissing(authentication, #p0))")
     public CancellationResponse cancel(@PathVariable Long id) {
         return bookingService.cancel(id);
     }

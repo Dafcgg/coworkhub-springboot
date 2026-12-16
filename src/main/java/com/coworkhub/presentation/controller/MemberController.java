@@ -46,7 +46,8 @@ public class MemberController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN','RECEPTIONIST','MEMBER')")
+    @PreAuthorize("hasAnyRole('ADMIN','RECEPTIONIST') or "
+            + "(hasRole('MEMBER') and @resourceAuthorization.canAccessMemberOrMissing(authentication, #p0))")
     public MemberResponse member(@PathVariable Long id) {
         return memberService.findMember(id);
     }
@@ -84,7 +85,8 @@ public class MemberController {
     }
 
     @GetMapping("/{id}/consumo")
-    @PreAuthorize("hasAnyRole('ADMIN','RECEPTIONIST','MEMBER')")
+    @PreAuthorize("hasAnyRole('ADMIN','RECEPTIONIST') or "
+            + "(hasRole('MEMBER') and @resourceAuthorization.canAccessMemberOrMissing(authentication, #p0))")
     public ConsumptionResponse consumption(
             @PathVariable Long id,
             @RequestParam(required = false) YearMonth mes) {
