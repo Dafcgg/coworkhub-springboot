@@ -384,14 +384,43 @@ function configureRole() {
   }
 }
 
+function resetSessionUi() {
+  for (const id of ["catalog-list", "member-list", "booking-list", "availability-results", "consumption-result"]) {
+    byId(id).replaceChildren();
+  }
+  byId("catalog-resource").selectedIndex = 0;
+  buildCatalogFields();
+  resetCatalogForm();
+  resetMemberForm();
+  byId("member-filter").reset();
+  byId("availability-form").reset();
+  byId("booking-form").reset();
+  byId("booking-filter").reset();
+  byId("consumption-form").reset();
+  byId("login-form").reset();
+  editingMemberId = null;
+  editingCatalogId = null;
+}
+
+function showFirstAvailableTab() {
+  const tab = [...document.querySelectorAll(".tab")].find((item) => !item.hidden);
+  if (!tab) return;
+  document.querySelectorAll(".tab").forEach((item) => item.classList.toggle("active", item === tab));
+  document.querySelectorAll(".view").forEach((view) => {
+    view.hidden = view.id !== `view-${tab.dataset.view}`;
+  });
+}
+
 async function startSession(token) {
   setToken(token);
   profile = await api("/auth/perfil");
+  resetSessionUi();
   loginPanel.hidden = true;
   appShell.hidden = false;
   sessionBar.hidden = false;
   byId("profile-label").textContent = `${profile.username} · ${profile.role}`;
   configureRole();
+  showFirstAvailableTab();
   await Promise.all([loadCatalog(), loadBookings()]);
   if (profile.role !== "MEMBER") await loadMembers();
   showNotice("Sesión iniciada.");
@@ -400,9 +429,11 @@ async function startSession(token) {
 function endSession() {
   clearToken();
   profile = null;
+  resetSessionUi();
   appShell.hidden = true;
   sessionBar.hidden = true;
   loginPanel.hidden = false;
+  showNotice("");
 }
 
 byId("login-form").addEventListener("submit", async (event) => {

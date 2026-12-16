@@ -1,10 +1,10 @@
 # CoWorkHub
 
-Aplicación web para administrar sedes, salas, equipamientos, miembros, planes y reservas de una red de coworking. Incluye una API REST con autenticación JWT y un frontend HTML/CSS/JavaScript servido por Spring Boot.
+**Descripción:** Aplicación web para administrar sedes, salas, equipamientos, miembros, planes y reservas de una red de coworking. Incluye una API REST con autenticación JWT y un frontend HTML/CSS/JavaScript servido por Spring Boot.
 
 ## Integrante
 
-- Dilan Andres Fonseca Tellez (trabajo individual)
+- Dilan Andrés Fonseca Téllez (trabajo individual)
 
 ## Tecnologías
 
@@ -14,11 +14,22 @@ Aplicación web para administrar sedes, salas, equipamientos, miembros, planes y
 - JWT, BCrypt y springdoc-openapi
 - HTML5, CSS3 y JavaScript ES modules, sin frameworks
 
-## Requisitos
+## Requisitos previos
 
 - JDK 21 y Maven 3.9+
 - MySQL 8.x instalado localmente o Docker con Docker Compose
 - Node.js 18+ para ejecutar `scripts/acceptance.mjs`
+
+## Instalación
+
+Clona el repositorio y entra al directorio del proyecto:
+
+```bash
+git clone https://github.com/Dafcgg/coworkhub-springboot.git
+cd coworkhub-springboot
+```
+
+Configura MySQL siguiendo la sección siguiente. No se requieren dependencias adicionales para el frontend: Spring Boot sirve los archivos compilados desde `frontend/`.
 
 ## Preparar MySQL
 
@@ -50,7 +61,7 @@ export DB_URL='jdbc:mysql://localhost:3309/coworkhub?useSSL=false&allowPublicKey
 
 El volumen `coworkhub-datos` conserva la base al detener el contenedor. Los comandos `docker compose down -v` y `docker volume rm` borran datos.
 
-## Configuración
+## Variables de entorno
 
 Las variables opcionales se configuran mediante el entorno:
 
@@ -67,7 +78,7 @@ Las variables opcionales se configuran mediante el entorno:
 
 `DDL_AUTO=create` elimina y vuelve a crear las tablas al iniciar; úsalo solo con una base de desarrollo descartable. En ese modo se cargan los datos de `src/main/resources/import.sql`. `migration.sql` es un archivo complementario para ejecución manual, no se ejecuta automáticamente.
 
-## Ejecutar
+## Ejecutar backend y frontend
 
 Con MySQL preparado y las variables configuradas:
 
@@ -75,7 +86,7 @@ Con MySQL preparado y las variables configuradas:
 mvn spring-boot:run
 ```
 
-El frontend se empaqueta desde `frontend/` y se sirve en el mismo origen:
+El backend Spring Boot sirve el frontend empaquetado desde `frontend/` en el mismo origen; no hace falta levantar un servidor frontend separado:
 
 - Aplicación: <http://localhost:8080/>
 - Swagger UI: <http://localhost:8080/doc/swagger-ui.html>
@@ -110,7 +121,7 @@ Las pruebas de integración requieren MySQL accesible:
 mvn clean verify
 ```
 
-La suite automatizada ejecuta **1.371 casos**: 1.321 minutos distintos de anticipación para verificar la regla de cancelación, 21 pruebas de límites/transiciones de reglas, ocho pruebas de seguridad JWT y manejo HTTP, 16 escenarios de aceptación, tres pruebas de reservas, una prueba de concurrencia y una de arranque. La matriz de cancelación cubre cada minuto entre 120 y 1.440 minutos antes de la reserva. Última ejecución: **1.371 aprobados, 0 fallidos, 0 errores y 0 omitidos**.
+La suite automatizada ejecuta **1.375 casos**: 1.321 minutos distintos de anticipación para verificar la regla de cancelación, 21 pruebas de límites/transiciones de reglas, nueve pruebas de seguridad JWT y manejo HTTP, 19 escenarios de aceptación, tres pruebas de reservas, una prueba de concurrencia y una de arranque. La matriz de cancelación cubre cada minuto entre 120 y 1.440 minutos antes de la reserva. Última ejecución: **1.375 aprobados, 0 fallidos, 0 errores y 0 omitidos**.
 
 La batería ejecutable contra un servidor ya iniciado verifica 14 escenarios por iteración, incluida la concurrencia. Ejecuta tres iteraciones por defecto; `ITERATIONS` acepta valores entre 1 y 20:
 
@@ -119,9 +130,34 @@ BASE_URL=http://localhost:8080 node scripts/acceptance.mjs
 # Por ejemplo: ITERATIONS=5 BASE_URL=http://localhost:8080 node scripts/acceptance.mjs
 ```
 
-Puede configurarse `ADMIN_USERNAME` y `ADMIN_PASSWORD` para usar otras credenciales de prueba. Última ejecución contra la aplicación empaquetada: **42/42 ejecuciones aprobadas en tres iteraciones**. Cada iteración crea un plan, miembro y sala únicos; la batería añade datos persistentes, por lo que reiniciar con `DDL_AUTO=create` restaura el estado inicial.
+Puede configurarse `ADMIN_USERNAME` y `ADMIN_PASSWORD` para usar otras credenciales de prueba. Última ejecución contra la aplicación iniciada con Maven: **42/42 ejecuciones aprobadas en tres iteraciones**. Cada iteración crea un plan, miembro y sala únicos; la batería añade datos persistentes, por lo que reiniciar con `DDL_AUTO=create` restaura el estado inicial.
+
+La auditoría HTTP de solo lectura hace 1.000 solicitudes verificadas a diez rutas del frontend, Swagger, salud y API; también comprueba los cuatro roles, el formato de errores y la restricción de propietario:
+
+```bash
+REQUESTS=1000 BASE_URL=http://localhost:8080 node scripts/audit-http-requests.mjs
+```
 
 La colección Postman está en `docs/CoWorkHub.postman_collection.json`. Sus solicitudes de login guardan los JWT automáticamente. El escenario 4 verifica tanto `RN-02` como `RN-03`; los escenarios 6 y 7 crean su propio plan, miembro y reserva, sin IDs manuales. Para el escenario 7, ejecuta la colección durante el horario de apertura de la sede, ya que requiere una reserva legal dentro de las siguientes dos horas. Estos fixtures se guardan en la base de pruebas; reiniciar con `DDL_AUTO=create` restablece los datos.
+
+## Evidencias de funcionamiento
+
+### Resultado esperado
+
+Verificación realizada el 16 de diciembre de 2026 con Java 21 y MySQL 8.4.13:
+
+```text
+Tests run: 1375, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+
+Iteración 1/3: 14/14 escenarios aprobados.
+Iteración 2/3: 14/14 escenarios aprobados.
+Iteración 3/3: 14/14 escenarios aprobados.
+Resultado total: 42/42 ejecuciones de escenarios aprobadas.
+Peticiones HTTP verificadas: 1000/1000.
+```
+
+La prueba `confirmedFutureBookingCanBeCompleted` confirma que una reserva futura en estado `CONFIRMED` puede pasar a `COMPLETED`, según la transición definida en la especificación. La interfaz web y Swagger están disponibles en las rutas indicadas en «Ejecutar».
 
 ## Datos de prueba adicionales
 

@@ -64,16 +64,16 @@
             </select>
           </label>
         </div>
-        <form id="catalog-form" class="form-grid"></form>
+        <form id="catalog-form" class="form-grid" data-roles="ADMIN"></form>
         <div class="toolbar">
-          <button id="catalog-save" class="button" type="submit" form="catalog-form">Guardar</button>
-          <button id="catalog-reset" class="button button-secondary" type="button">Limpiar</button>
+          <button id="catalog-save" class="button" data-roles="ADMIN" type="submit" form="catalog-form">Guardar</button>
+          <button id="catalog-reset" class="button button-secondary" data-roles="ADMIN" type="button">Limpiar</button>
           <button id="catalog-refresh" class="button button-secondary" type="button">Actualizar lista</button>
         </div>
         <div id="catalog-list" class="record-list"></div>
       </section>
 
-      <section id="view-members" class="view panel" aria-labelledby="members-title" hidden>
+      <section id="view-members" class="view panel" aria-labelledby="members-title" data-roles="ADMIN,RECEPTIONIST" hidden>
         <div class="section-heading">
           <div>
             <p class="eyebrow">ADMIN y RECEPTIONIST</p>

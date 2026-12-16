@@ -57,10 +57,19 @@ async function request(path, { token, method = "GET", body } = {}) {
   return { status: response.status, data: text ? JSON.parse(text) : null };
 }
 
+function assertErrorEnvelope(data) {
+  assert.deepEqual(Object.keys(data).sort(), ["codigo", "error", "timestamp"]);
+  assert.equal(typeof data.error, "string");
+  assert.ok(Number.isFinite(Date.parse(data.timestamp)));
+}
+
 async function expectStatus(path, options, expectedStatus, expectedCode) {
   const result = await request(path, options);
   assert.equal(result.status, expectedStatus, `${options?.method || "GET"} ${path}: ${JSON.stringify(result.data)}`);
-  if (expectedCode) assert.equal(result.data?.codigo, expectedCode);
+  if (expectedCode) {
+    assertErrorEnvelope(result.data);
+    assert.equal(result.data.codigo, expectedCode);
+  }
   return result.data;
 }
 
@@ -133,8 +142,9 @@ async function runSuite(iteration, adminToken, anaToken) {
     }, 201);
     firstBookingId = result.id;
     assert.equal(result.services.length, 2);
+    assert.equal(result.roomCost, 50_000);
     assert.equal(result.servicesCost, 51_000);
-    assert.equal(result.totalCost, result.roomCost + result.servicesCost);
+    assert.equal(result.totalCost, 101_000);
   });
 
   await scenario(iteration, 2, "Rechazar cruce de horario con RN-01", async () => {
@@ -159,6 +169,7 @@ async function runSuite(iteration, adminToken, anaToken) {
       body: { ...bookingBody, attendees: 1, startTime: `${day}T10:00:00`, endTime: `${day}T10:45:00`, services: [] },
     });
     assert.equal(invalidDuration.status, 409);
+    assertErrorEnvelope(invalidDuration.data);
     assert.equal(invalidDuration.data.codigo, "RN-02");
     const outsideHours = await request("/api/reservas", {
       token: adminToken,
@@ -166,6 +177,7 @@ async function runSuite(iteration, adminToken, anaToken) {
       body: { ...bookingBody, attendees: 1, startTime: `${day}T21:00:00`, endTime: `${day}T22:00:00`, services: [] },
     });
     assert.equal(outsideHours.status, 409);
+    assertErrorEnvelope(outsideHours.data);
     assert.equal(outsideHours.data.codigo, "RN-03");
   });
 
@@ -227,6 +239,7 @@ async function runSuite(iteration, adminToken, anaToken) {
   await scenario(iteration, 9, "Impedir que un miembro consulte la reserva de otro", async () => {
     const otherMemberBooking = await request(`/api/reservas/${firstBookingId}`, { token: anaToken });
     assert.equal(otherMemberBooking.status, 403);
+    assertErrorEnvelope(otherMemberBooking.data);
     assert.equal(otherMemberBooking.data.codigo, "FORBIDDEN");
   });
 
@@ -247,7 +260,7 @@ async function runSuite(iteration, adminToken, anaToken) {
       body: { name: "", city: "Bogotá", address: "Calle 1", openingTime: "08:00:00", closingTime: "18:00:00" },
     });
     assert.equal(result.status, 400);
-    assert.ok(result.data.codigo);
+    assertErrorEnvelope(result.data);
   });
 
   await scenario(iteration, 13, "Resolver solicitudes simultáneas con una sola reserva", async () => {
@@ -264,6 +277,7 @@ async function runSuite(iteration, adminToken, anaToken) {
     assert.equal(results.filter((result) => result.status === 201).length, 1);
     const conflicts = results.filter((result) => result.status === 409);
     assert.equal(conflicts.length, 7);
+    for (const conflict of conflicts) assertErrorEnvelope(conflict.data);
     assert.ok(conflicts.every((result) => result.data.codigo === "RN-01"));
   });
 

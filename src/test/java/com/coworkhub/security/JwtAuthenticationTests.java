@@ -119,6 +119,19 @@ class JwtAuthenticationTests {
     }
 
     @Test
+    void swaggerUiPageAndAssetsArePublic() throws Exception {
+        mockMvc.perform(get("/doc/swagger-ui.html"))
+                .andExpect(status().is3xxRedirection());
+
+        mockMvc.perform(get("/doc/swagger-ui/index.html"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("swagger-ui")));
+
+        mockMvc.perform(get("/doc/swagger-ui/swagger-ui.css"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     void unsupportedMethodAndMediaTypeUseStandardErrorResponses() throws Exception {
         mockMvc.perform(patch("/api/sedes")
                         .header("Authorization", "Bearer " + tokenFor("admin")))

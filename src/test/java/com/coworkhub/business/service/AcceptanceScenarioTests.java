@@ -15,6 +15,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,6 +57,7 @@ class AcceptanceScenarioTests {
                 "[{\"serviceId\":1,\"quantity\":2},{\"serviceId\":2,\"quantity\":1}]")
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.services.length()").value(2))
+                .andExpect(jsonPath("$.roomCost").value(0.0))
                 .andExpect(jsonPath("$.servicesCost").value(51000.0))
                 .andExpect(jsonPath("$.totalCost").value(51000.0))
                 .andReturn();
@@ -97,6 +99,27 @@ class AcceptanceScenarioTests {
     }
 
     @Test
+    void roomCapacitySuspendedMemberAndPlanBookingLimitReturnConflictEnvelopes() throws Exception {
+        String token = adminToken();
+        LocalDate day = NOW.toLocalDate().plusDays(2);
+        LocalDateTime start = day.atTime(10, 0);
+
+        assertErrorEnvelope(bookingRequest(token, 3, 3, start, start.plusHours(1), "[]")
+                .andReturn(), 409, "RN-04");
+        assertErrorEnvelope(bookingRequest(token, 3, 6, start, start.plusHours(1), "[]")
+                .andReturn(), 409, "RN-04");
+        assertErrorEnvelope(bookingRequest(token, 5, 1, start, start.plusHours(1), "[]")
+                .andReturn(), 409, "RN-05");
+
+        for (long roomId : new long[] {1, 2, 4}) {
+            bookingRequest(token, 4, roomId, start, start.plusHours(1), "[]")
+                    .andExpect(status().isCreated());
+        }
+        assertErrorEnvelope(bookingRequest(token, 4, 5, start, start.plusHours(1), "[]")
+                .andReturn(), 409, "RN-06");
+    }
+
+    @Test
     void scenario05CancellationAtThirtyHoursHasNoFee() throws Exception {
         String token = adminToken();
         LocalDateTime start = NOW.plusHours(30);
@@ -105,9 +128,21 @@ class AcceptanceScenarioTests {
                 .andReturn();
         long id = bookingId(created);
 
+        mockMvc.perform(get("/api/miembros/3/consumo?mes=2040-01")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.usedHours").value(1.0))
+                .andExpect(jsonPath("$.remainingHours").value(49.0));
+
         mockMvc.perform(post("/api/reservas/{id}/cancelar", id).header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.cancellationFee").value(0.0));
+
+        mockMvc.perform(get("/api/miembros/3/consumo?mes=2040-01")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.usedHours").value(0.0))
+                .andExpect(jsonPath("$.remainingHours").value(50.0));
     }
 
     @Test
@@ -165,6 +200,14 @@ class AcceptanceScenarioTests {
         long id = bookingId(created);
 
         mockMvc.perform(get("/api/reservas/{id}", id).header("Authorization", "Bearer " + tokenFor("ana")))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("FORBIDDEN"));
+
+        String ana = tokenFor("ana");
+        mockMvc.perform(post("/api/reservas/{id}/cancelar", id).header("Authorization", "Bearer " + ana))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("FORBIDDEN"));
+        mockMvc.perform(get("/api/miembros/2/consumo?mes=2040-01").header("Authorization", "Bearer " + ana))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.codigo").value("FORBIDDEN"));
     }
@@ -270,6 +313,68 @@ class AcceptanceScenarioTests {
         mockMvc.perform(delete("/api/servicios-adicionales/1")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isConflict());
+        mockMvc.perform(delete("/api/sedes/1")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.codigo").value("RN-12"));
+        mockMvc.perform(delete("/api/planes/1")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.codigo").value("RN-12"));
+    }
+
+    @Test
+    void servicesCanOnlyBeChangedWhileBookingIsPendingAndKeepAppliedPrice() throws Exception {
+        String token = adminToken();
+        LocalDateTime start = NOW.plusDays(2).withHour(10);
+        MvcResult created = bookingRequest(token, 3, 1, start, start.plusHours(1), "[]")
+                .andExpect(status().isCreated())
+                .andReturn();
+        long id = bookingId(created);
+
+        mockMvc.perform(post("/api/reservas/{id}/servicios", id)
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"serviceId\":1,\"quantity\":2}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.servicesCost").value(16000.0))
+                .andExpect(jsonPath("$.services[0].appliedUnitPrice").value(8000.0));
+        mockMvc.perform(delete("/api/reservas/{id}/servicios/{serviceId}", id, 1)
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.servicesCost").value(0.0));
+
+        mockMvc.perform(post("/api/reservas/{id}/confirmar", id)
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
+        mockMvc.perform(post("/api/reservas/{id}/servicios", id)
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"serviceId\":1,\"quantity\":1}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.codigo").value("RN-10"));
+        mockMvc.perform(delete("/api/reservas/{id}/servicios/{serviceId}", id, 1)
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.codigo").value("RN-10"));
+    }
+
+    @Test
+    void confirmedFutureBookingCanBeCompletedThroughHttp() throws Exception {
+        String token = adminToken();
+        LocalDateTime start = NOW.plusDays(2).withHour(12);
+        long id = bookingId(bookingRequest(token, 3, 1, start, start.plusHours(1), "[]")
+                .andExpect(status().isCreated())
+                .andReturn());
+
+        mockMvc.perform(post("/api/reservas/{id}/confirmar", id)
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CONFIRMED"));
+        mockMvc.perform(post("/api/reservas/{id}/completar", id)
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("COMPLETED"));
     }
 
     private ResultActions bookingRequest(
@@ -291,6 +396,18 @@ class AcceptanceScenarioTests {
     private long bookingId(MvcResult result) throws Exception {
         Number id = JsonPath.read(result.getResponse().getContentAsString(), "$.id");
         return id.longValue();
+    }
+
+    private void assertErrorEnvelope(MvcResult result, int status, String code) throws Exception {
+        assertThat(result.getResponse().getStatus()).isEqualTo(status);
+        Object body = JsonPath.parse(result.getResponse().getContentAsString()).read("$");
+        assertThat(body).isInstanceOf(Map.class);
+        Map<?, ?> error = (Map<?, ?>) body;
+        assertThat(error.keySet().stream().map(Object::toString).toList())
+                .containsExactlyInAnyOrder("error", "codigo", "timestamp");
+        assertThat(error.get("error")).isInstanceOf(String.class);
+        assertThat(error.get("codigo")).isEqualTo(code);
+        assertThat(error.get("timestamp")).isInstanceOf(String.class);
     }
 
     private String tokenFor(String username) throws Exception {
